@@ -1,8 +1,12 @@
 #include <iostream>
 #include <string>
+#include <iomanip>
 
 constexpr bool DEBUG = true; // Ramy
 const int MAX_STUDENTS = 40;
+const double MAX_FINAL = 50.0;
+const double MAX_COURSEWORK = 20.0;
+const double MAX_MIDTERM = 30.0;
 
 using namespace std;
 
@@ -44,22 +48,56 @@ public:
                       double coursework_grade = 0,
                       double finalexam_grade = 0) const
     {
-        if (midterm_grade > 30 || midterm_grade < 0)
+        if (midterm_grade > MAX_MIDTERM || midterm_grade < 0)
         {
             cout << "midterm grade is invalid range is 0 to 30\n";
             return false;
         }
-        if (coursework_grade > 20 || coursework_grade < 0)
+        if (coursework_grade > MAX_COURSEWORK || coursework_grade < 0)
         {
             cout << "coursework grade is invalid range is 0 to 20\n";
             return false;
         }
-        if (finalexam_grade > 50 || finalexam_grade < 0)
+        if (finalexam_grade > MAX_FINAL || finalexam_grade < 0)
         {
             cout << "final exam grade is invalid range is 0 to 50\n";
             return false;
         }
         return true;
+    }
+
+    // returns -1 on fail
+    double class_avr(void)
+    {
+        if (count == 0)
+        {
+            return -1.0;
+        }
+        double avr = 0;
+        for (int i = 0; i < count; i++)
+        {
+            avr += total_grades_by_index(i);
+        }
+        avr = avr / count;
+        return avr;
+    }
+
+    string get_letter_grade(double total)
+    {
+        if (total >= 90.0)
+            return "A";
+        else if (total >= 85.0)
+            return "B+";
+        else if (total >= 80.0)
+            return "B";
+        else if (total >= 75.0)
+            return "C+";
+        else if (total >= 70.0)
+            return "C";
+        else if (total >= 60.0)
+            return "D";
+        else
+            return "F";
     }
 
     void student_add(int id,
@@ -205,20 +243,99 @@ public:
         for (int i = 0; i < count; i++)
         {
             cout << "---------------------------------------------\n";
-            cout << "id: " << ids[i] << " name: " << names[i] << " midterm: " << grades_midterm[i] << " coursework: " << grades_coursework[i] << " final: " << grades_final[i] << " total: " << total_grades_by_index(i) << endl;
+            cout << "id: " << ids[i]
+                 << " name: " << names[i]
+                 << " midterm: " << grades_midterm[i]
+                 << " coursework: " << grades_coursework[i]
+                 << " final: " << grades_final[i]
+                 << " total: " << total_grades_by_index(i) << endl;
         }
         cout << "---------------------------------------------\n";
     }
     void display_top3() {}
     void display_above_avg() {}
-    void display_student_report()
+    void display_student_report(int id)
     {
+        int index = find_index_by_id(id);
+        if (index == -1)
+        {
+            cout << "smt is wrong how did u even get here\n";
+            cout << "this shouldn't be possible\n";
+        }
+        double total = total_grades_by_index(index);
+        double mid_prc = (grades_midterm[index] / MAX_MIDTERM) * 100;
+        double cw_prc = (grades_coursework[index] / MAX_COURSEWORK) * 100;
+        double final_prc = (grades_final[index] / MAX_FINAL) * 100;
+        string Status = (total >= 60.00) ? "PASSED" : "FAILED";
+
+        // string cmp = (total > class_avg)   ? "(Above Average)"
+        //              : (total < class_avg) ? "(Below Average)"
+        //                                    : "(At Average)";
+
+        // total width 46
+        cout
+            << "+--------------------------------------------+\n";
+
+        cout << "| " << left << setw(43) << "STUDENT REPORT CARD" << "|\n";
+        cout << "| " << left << setw(43) << "ECE151 - Intro to Programming" << "|\n";
+
+        cout << "+--------------------------------------------+\n";
+
+        cout << "| Student Name : " << left << setw(28) << names[index] << "|\n";
+        cout << "| Student ID   : " << left << setw(28) << ids[index] << "|\n";
+
+        cout << "+--------------------------------------------+\n";
+
+        cout << fixed << setprecision(2);
+        cout << "| " << left << setw(15) << "Component"
+             << "| " << right << setw(7) << "Score" << " "
+             << "| " << right << setw(5) << "Max" << " "
+             << "| " << right << setw(7) << "Percent" << " |\n";
+
+        cout << "| " << left << setw(15) << "Midterm"
+             << "| " << right << setw(7) << grades_midterm[index] << " "
+             << "| " << right << setw(5) << MAX_MIDTERM << " "
+             << "| " << right << setw(6) << mid_prc << "% |\n";
+
+        cout << "| " << left << setw(15) << "Coursework"
+             << "| " << right << setw(7) << grades_coursework[index] << " "
+             << "| " << right << setw(5) << MAX_COURSEWORK << " "
+             << "| " << right << setw(6) << cw_prc << "% |\n";
+
+        cout << "| " << left << setw(15) << "Final Exam"
+             << "| " << right << setw(7) << grades_final[index] << " "
+             << "| " << right << setw(5) << MAX_FINAL << " "
+             << "| " << right << setw(6) << final_prc << "% |\n";
+
+        cout << "+--------------------------------------------+\n";
+
+        cout << "| Total score : " << left << setw(29) << total << "|\n";
+        cout << "| Class Average : " << left << setw(27) << class_avr() << "|\n";
+        cout << "| Letter Grade : " << left << setw(28) << get_letter_grade(total) << "|\n";
+        cout << "| Status : " << left << setw(34) << Status << "|\n";
+
+        cout << "+--------------------------------------------+\n";
     }
 };
 
 int main(void)
 {
     Database db;
+
+    if (DEBUG)
+    {
+        db.student_add(261000946, "Ramy Abdallah", 25, 19, 45);     // 89.0 (B+)
+        db.student_add(261000947, "Mohand Ehab", 28, 18, 47);       // 93.0 (A)
+        db.student_add(261000948, "Tamim Ahmed", 24, 17, 41);       // 82.0 (B)
+        db.student_add(261000949, "Marwan Elmetwaly", 22, 16, 38);  // 76.0 (C+)
+        db.student_add(261000950, "Nadia Mansour", 20, 15, 36);     // 71.0 (C)
+        db.student_add(261000951, "Tarek Soliman", 18, 14, 30);     // 62.0 (D)
+        db.student_add(261000952, "Salma Farouk", 15, 12, 20);      // 47.0 (F)
+        db.student_add(261000953, "Hossam El-Din", 27, 19, 44);     // 90.0 (A)
+        db.student_add(261000954, "Mona Ibrahim", 21, 16, 39);      // 76.0 (C+)
+        db.student_add(261000955, "Karim Abdelrahman", 12, 10, 18); // 40.0 (F)
+    }
+
     int choice = 0;
     do
     {
@@ -322,10 +439,20 @@ int main(void)
             break;
         case 9:
         {
-            int id;
-            cout << "Enter ID for report card: ";
-            cin >> id;
-            // db.print_report_card(id);
+            int id = 0;
+            bool first_try = true;
+            do
+            {
+                if (!first_try)
+                {
+                    cout << "id doesn't exsits pls try again\n";
+                }
+                first_try = false;
+
+                cout << "Enter ID for report card: ";
+                cin >> id;
+            } while (db.find_index_by_id(id) == -1);
+            db.display_student_report(id);
             break;
         }
         case 0:

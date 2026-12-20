@@ -1,0 +1,29 @@
+build/# Out-of-source CMake build directory
+build/
+
+# In-source CMake residue (in case anyone runs `cmake .` by accident)
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+install_manifest.txt
+
+# VS Code CMake Tools / C++ local state
+.vscode/
+.cache/
+compile_commands.json
+
+# Binaries & object files
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.exe
+*.out
+*.ilk
+*.pdb
+*.exp
+*.lib
